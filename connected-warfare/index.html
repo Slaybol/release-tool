@@ -196,8 +196,6 @@ var PROGRAMS = [
       { name:'ESR2 switch and router', spec:'Combined switching and routing', photo:'3f8784f38549b1f3ce9215d3330fa2c13a0a7b19-4000x2658.png', fw:'esr-os 4.0.0', configs:[4,4], pass:0.99 },
       { name:'Comms: PLEO, cellular, radio', spec:'Built-in comms pathways and RJ45 ports', photo:'52bbc7ca6254eb5cb6a90ac9d32f59123bf10ca3-2000x1500.jpg', fw:'comms-mgr 3.2.1', configs:[5,7], pass:0.9 },
       { name:'Transport case', spec:'MIL-STD-810/461, operational in 5 minutes', photo:'f8373b3b6d734c4b83a4e118c01dfdaee105fa36-2000x1500.jpg', fw:'n/a (mechanical)', configs:[2,2], pass:1 }
-    ], pass:0.95 },
-      { name:'TOC display and workstation', photo:'3de45eccee7d41453ea158847e007c2ff7143cb1-1920x1080.png', fw:'toc-ui 5.0.3', configs:[3,4], pass:0.97 }
     ],
     releases:[
       { name:'Menace-T field kit 2.1', branch:'release/2.1', version:'2.1.0-rc.1', build:'b388', key:'testing', why:'Field trial next week', planned:420, pass:352, fail:3, blocked:1, envs:['Field trial','HIL lab'], gh:'Pre-release', target:'Dec 11', owner:'Tactical C2 team' }
@@ -215,9 +213,6 @@ var PROGRAMS = [
       { name:'Voyager 8', spec:'Backpack and roll-on/off chassis · 1 to 8 slots · up to 1000 W', photo:'cd15ed7db6178b1cb91450385af72e0f910adf1d-4000x2658.png', fw:'chassis-bmc 3.3.1', configs:[4,6], pass:0.96 },
       { name:'Voyager 6', spec:'SAVE-compatible vehicle mount chassis · 800 W', photo:'2799865fb6a318690a0ed999bdb108739a44b90c-4000x2658.png', fw:'chassis-bmc 3.3.1', configs:[2,3], pass:0.97 },
       { name:'Voyager TRIK', spec:'Tactical radio integration kit · up to 5 modules · 600 W', photo:'cb4a7cf84facc9a20af5ff495ad55bea431031a4-4000x2658.png', fw:'trik-fw 1.6.0', configs:[1,3], pass:0.85 }
-    ], pass:0.91 },
-      { name:'Secure networking and connectivity', photo:'5cded44692c73ab2ebfe7b4623f92cec2567c155-3840x2160.png', fw:'voy-net 4.0.0', configs:[9,9], pass:0.99 },
-      { name:'Chassis and integration', photo:'880e29405e12f21788cfdc7407df509534d51c53-10335x7751.jpg', fw:'chassis-bmc 3.3.1', configs:[4,5], pass:0.97 }
     ],
     releases:[
       { name:'Voyager compute image 2026.12', branch:'release/2026.12', version:'2026.12.0-rc1', build:'img-71', key:'testing', why:'TRIK and VMm configs not run', planned:510, pass:402, fail:6, blocked:2, envs:['Hardware lab'], gh:'Pre-release', target:'Dec 9', owner:'Edge compute team' },
