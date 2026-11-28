@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connected Warfare Releases</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Unofficial release-tracking demo built around Anduril's Connected Warfare products. Simulated data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F7F9;--card:#FFFFFF;--line:#E3E6EB;--line2:#EEF0F3;--ink:#16181D;--muted:#5B6270;
+  --accent:#2457D6;--accentBg:#EEF2FC;--good:#1F7A4D;--goodBg:#E7F4EC;--warn:#C26A00;--warnInk:#8A4B00;--warnBg:#FFF3E0;
+  --bad:#B42318;--badBg:#FDECEA;--idle:#8C93A0;--track:#EEF0F3;--photo:#1B1F27;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1115;--card:#171A20;--line:#2A2F38;--line2:#232730;--ink:#E8EAEE;--muted:#9AA2B1;
+  --accent:#7A9CFF;--accentBg:#1E2740;--good:#4CC38A;--goodBg:#16301F;--warn:#F0A43A;--warnInk:#F0B860;--warnBg:#3A2A12;
+  --bad:#F07167;--badBg:#3A1A18;--idle:#6B7280;--track:#232730;--photo:#0B0D11;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1115;--card:#171A20;--line:#2A2F38;--line2:#232730;--ink:#E8EAEE;--muted:#9AA2B1;
+  --accent:#7A9CFF;--accentBg:#1E2740;--good:#4CC38A;--goodBg:#16301F;--warn:#F0A43A;--warnInk:#F0B860;--warnBg:#3A2A12;
+  --bad:#F07167;--badBg:#3A1A18;--idle:#6B7280;--track:#232730;--photo:#0B0D11;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+a{color:var(--accent)}
+.mono{font-family:'IBM Plex Mono',monospace}
+.muted{color:var(--muted)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;min-height:44px}
+.brand b{font-weight:600;font-size:17px}
+.brand span{color:var(--muted);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:500}
+.pill.demo{background:var(--warnBg);color:var(--warnInk)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.disclaimer{background:var(--accentBg);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.disclaimer .wrap{padding-top:10px;padding-bottom:10px}
+main{padding:24px 0 64px;display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font-size:28px;font-weight:600}
+h2{margin:0;font-size:17px;font-weight:600}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+/* capsules */
+.caps{display:flex;gap:8px;flex-wrap:wrap}
+.cap{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:4px 16px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:.02em;cursor:pointer;text-decoration:none;transition:border-color .12s,background .12s}
+.cap:hover{border-color:var(--accent)}
+.cap[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.cap .thumb{width:38px;height:38px;border-radius:50%;background:var(--photo) center/cover no-repeat;flex:none;overflow:hidden}
+.cap .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cap.all{padding:4px 18px}
+.cap .dot{margin-left:2px}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pad{padding:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tile .k{color:var(--muted);font-size:13px}
+.tile .v{font-size:32px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .s{color:var(--muted);font-size:13px;margin-top:2px}
+.grid-prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.pcard{overflow:hidden;display:flex;flex-direction:column;color:var(--ink);text-decoration:none;cursor:pointer;transition:border-color .12s,transform .12s}
+.pcard:hover{border-color:var(--accent)}
+.photo{position:relative;background:var(--photo);overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#C9CED8;font-size:13px;text-align:center;padding:12px;background:repeating-linear-gradient(135deg,#1B1F27 0 12px,#20252E 12px 24px)}
+.photo .fallback b{font-size:15px;color:#fff;letter-spacing:.04em}
+.photo.failed img{display:none}
+.photo.failed .fallback{display:flex}
+.credit{position:absolute;right:8px;bottom:8px;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;text-decoration:none}
+.credit:hover{background:rgba(0,0,0,.8);color:#fff}
+.pcard .photo{aspect-ratio:16/8}
+.pcard .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.pname{font-size:20px;font-weight:600;letter-spacing:.02em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:14px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--track)}
+.bar span{display:block;height:100%;transition:width .6s}
+.spark{width:100%;height:44px;display:block}
+/* table */
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;min-width:980px}
+.tbl th{font-size:13px;color:var(--muted);font-weight:500;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--line2);vertical-align:middle;font-size:14px}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--accentBg)}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accentBg);color:var(--accent);font-size:12px;white-space:nowrap;margin:1px 2px 1px 0}
+.gh{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600}
+/* program view */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);overflow:hidden}
+.hero .photo{min-height:320px}
+.hero .info{padding:24px 28px;display:flex;flex-direction:column;gap:12px}
+.hero .pname{font-size:30px}
+.code{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--track);color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.gates{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.gates li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.gates li:last-child{border-bottom:0}
+.hw{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:12px}
+.hwc{overflow:hidden}
+.hwc .photo{aspect-ratio:4/3}
+.hwc .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.hwc .n{font-weight:600}
+.feed{list-style:none;margin:12px 0 0;padding:0}
+.feed li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.feed li:last-child{border-bottom:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{padding-top:18px;padding-bottom:28px;display:flex;flex-direction:column;gap:6px}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (max-width:900px){.hero,.two{grid-template-columns:1fr}.hero .photo{min-height:220px}}
+@media (max-width:640px){.wrap{padding:0 16px}.grid-prog{grid-template-columns:1fr}h1{font-size:24px}.hero .pname{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.bar span{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#all" aria-label="All programs">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"></rect><path d="M8 18l5-8 3 5 4-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"></path></svg>
+      <b>Release Tool</b><span>Connected Warfare</span>
+    </a>
+    <span class="pill demo" title="Release, test and hardware numbers are made up and change on a timer to show how live updates would look."><span class="dot pulse" style="background:var(--warn)"></span>Demo · simulated data · updated <span id="ago" class="mono">0</span>s ago</span>
+  </div>
+</header>
+<div class="disclaimer" role="note">
+  <div class="wrap"><b>Unofficial demo.</b> Not affiliated with, endorsed by, or built for Anduril Industries. Product names, descriptions and photos belong to Anduril and are shown only to identify the products; each photo loads from Anduril's own site and links back to its source page. Every release, build, test and status shown here is fictional.</div>
+</div>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<footer>
+  <div class="wrap">
+    <span>Product list from <a href="https://www.anduril.com/connected-warfare" target="_blank" rel="noopener">anduril.com/connected-warfare</a>. Photos © Anduril Industries, hotlinked from their public site and credited on each image.</span>
+    <span>Release Tool demo. Not an Anduril product, and no real program data is used.</span>
+  </div>
+</footer>
+
+<script src="../morphdom.min.js"></script>
+<script>
+(function(){
+'use strict';
+var CDN='https://cdn.sanity.io/images/61nocsj5/production/';
+function img(id, w){ return CDN + id + '?w=' + (w||960) + '&fit=min&auto=format'; }
+
+// Program list and descriptions follow anduril.com/connected-warfare (paraphrased). Photos are hotlinked from Anduril's CDN.
+// Everything under `releases` and every number in `hardware` is invented demo data.
+var PROGRAMS = [
+  { id:'eagleeye', name:'EagleEye', code:'EE', category:'Body-worn · Warfighter augments',
+    blurb:'A family of Lattice-powered warfighter augments: heads-up displays, integrated helmets and compute armor that give soldiers better perception, connectivity and mission planning.',
+    url:'https://www.anduril.com/eagleeye', photo:'2d66371ca5057a6bc655d17231c581b0857988cd-4096x2160.jpg', alt:'Soldier wearing the EagleEye heads-up display and integrated helmet',
+    hardware:[
+      { name:'Heads-up display', photo:'2d66371ca5057a6bc655d17231c581b0857988cd-4096x2160.jpg', fw:'hud-os 3.4.0-rc2', configs:[9,12], pass:0.96 },
+      { name:'Integrated helmet', photo:'24b9109e51a28be3812fd71ed7bcd03bee325587-3840x2160.png', fw:'helm-fw 2.2.1', configs:[6,8], pass:0.93 },
+      { name:'Compute armor', photo:'c38ccc4c7ead05bf357897a94edaca24c89a8516-3840x2160.png', fw:'armor-fw 1.9.0-rc1', configs:[4,9], pass:0.81 }
+    ],
+    releases:[
+      { name:'EagleEye HUD software 3.4', branch:'release/3.4', version:'3.4.0-rc.2', build:'b2210', key:'testing', why:'96 tests not run yet', planned:1180, pass:1040, fail:9, blocked:3, envs:['HIL lab','Field trial'], gh:'Pre-release', target:'Dec 12', owner:'Augments team' },
+      { name:'Compute armor firmware 1.9', branch:'release/1.9', version:'1.9.0-rc.1', build:'fw-418', key:'risk', why:'Thermal soak failing', planned:340, pass:251, fail:14, blocked:6, envs:['Environmental lab'], gh:'Pre-release', target:'Dec 19', owner:'Augments hardware team' }
+    ] },
+  { id:'menace-i', name:'Menace-I', code:'C4', category:'Classified · Command, control, comms and compute',
+    blurb:'Deployable edge infrastructure: high-density compute, comms, cooling, networking, security and power in one integrated shelter that can be running in about 10 minutes.',
+    url:'https://www.anduril.com/menace-i', photo:'eba159cb1b20cd0f22f56c8a08168b0dbede2076-2000x1484.jpg', alt:'Menace-I expeditionary C4 shelter',
+    hardware:[
+      { name:'Integrated shelter', photo:'eba159cb1b20cd0f22f56c8a08168b0dbede2076-2000x1484.jpg', fw:'shelter-ctl 2.6.0', configs:[5,5], pass:1 },
+      { name:'Compute and comms racks', photo:'c0307ded5f01add245759fbd0e1af26fecdcf64b-1819x1349.jpg', fw:'rack-img 2026.11', configs:[11,12], pass:0.98 },
+      { name:'Antennas', photo:'77e7309aa068537791e64db8a11a73e7e95939c4-3840x2160.png', fw:'rf-mgr 4.1.2', configs:[6,6], pass:0.99 },
+      { name:'Mobilizers', photo:'32a468d27e816cf597113a6c37f5a266414d29eb-2006x1498.png', fw:'n/a (mechanical)', configs:[3,3], pass:1 }
+    ],
+    releases:[
+      { name:'Menace-I shelter stack 2.6', branch:'release/2.6', version:'2.6.0-rc.3', build:'b977', key:'ready', why:'All gates passing', planned:860, pass:860, fail:0, blocked:0, envs:['Integration bay','Site acceptance'], gh:'Pre-release', target:'Dec 5', owner:'Expeditionary C4 team' },
+      { name:'Power and cooling firmware 1.3', branch:'release/1.3', version:'1.3.0-rc.1', build:'fw-133', key:'testing', why:'Load tests running', planned:212, pass:148, fail:2, blocked:0, envs:['Power lab'], gh:'Pre-release', target:'Dec 16', owner:'Expeditionary C4 team' }
+    ] },
+  { id:'menace-x', name:'Menace-X', code:'C4', category:'Maneuverable · Command, control, comms and compute',
+    blurb:'The integrated C4 capabilities of Menace packaged into an on-the-move, expeditionary form factor that mounts on tactical vehicles.',
+    url:'https://www.anduril.com/menace-x', photo:'8a0059be7a63f37ba610b7e6a3abbe1e3b2b7c8c-2000x1484.jpg', alt:'Menace-X mounted on a tactical vehicle',
+    hardware:[
+      { name:'Vehicle-mounted C4 kit', photo:'8a0059be7a63f37ba610b7e6a3abbe1e3b2b7c8c-2000x1484.jpg', fw:'mx-kit 1.8.0-rc2', configs:[4,7], pass:0.88 },
+      { name:'Rugged compute and comms', photo:'47975a3c4c1d0273c4ad61e0c8c55bf807431815-2000x1484.jpg', fw:'mx-node 2026.12', configs:[8,10], pass:0.94 }
+    ],
+    releases:[
+      { name:'Menace-X C4 kit 1.8', branch:'release/1.8', version:'1.8.0-rc.2', build:'b604', key:'blocked', why:'Waiting on Lattice Mesh 5.2', planned:640, pass:571, fail:4, blocked:21, envs:['Vehicle lab'], gh:'Pre-release', target:'Dec 20', owner:'Mobile C4 team' },
+      { name:'Vehicle integration 1.2', branch:'release/1.2', version:'1.2.0-rc.1', build:'b611', key:'building', why:'First build running', planned:300, pass:0, fail:0, blocked:0, envs:['Dev'], gh:'Draft', target:'Jan 14', owner:'Mobile C4 team' }
+    ] },
+  { id:'menace-t', name:'Menace-T', code:'C4', category:'Man-portable · Command, control, comms and compute',
+    blurb:'Lattice software on Voyager’s rugged, modular compute: a human-portable command and control kit for tactical operations centers and resource-poor environments.',
+    url:'https://www.anduril.com/menace-t', photo:'f0ee5bb498cf320e53b4721b4b5f1fcd61facc3f-3000x1101.jpg', alt:'Menace-T man-portable C2 kit in a tactical operations center',
+    hardware:[
+      { name:'Man-portable C2 kit', photo:'f0ee5bb498cf320e53b4721b4b5f1fcd61facc3f-3000x1101.jpg', fw:'mt-kit 2.1.0-rc1', configs:[5,6], pass:0.95 },
+      { name:'TOC display and workstation', photo:'3de45eccee7d41453ea158847e007c2ff7143cb1-1920x1080.png', fw:'toc-ui 5.0.3', configs:[3,4], pass:0.97 }
+    ],
+    releases:[
+      { name:'Menace-T field kit 2.1', branch:'release/2.1', version:'2.1.0-rc.1', build:'b388', key:'testing', why:'Field trial next week', planned:420, pass:352, fail:3, blocked:1, envs:['Field trial','HIL lab'], gh:'Pre-release', target:'Dec 11', owner:'Tactical C2 team' }
+    ] },
+  { id:'voyager', name:'Voyager', code:'C4', category:'Rugged compute, networking and comms',
+    blurb:'A modular, scalable and rugged suite of compute, network and comms infrastructure built for survivable C5ISR at the tactical edge.',
+    url:'https://www.anduril.com/voyager', photo:'880e29405e12f21788cfdc7407df509534d51c53-10335x7751.jpg', alt:'Voyager rugged compute and networking hardware',
+    hardware:[
+      { name:'Tactical edge compute', photo:'02d0d8e6687bb084323e622c86a18dc62ffc91d2-443x326.png', fw:'voy-img 2026.12-rc1', configs:[7,11], pass:0.91 },
+      { name:'Secure networking and connectivity', photo:'5cded44692c73ab2ebfe7b4623f92cec2567c155-3840x2160.png', fw:'voy-net 4.0.0', configs:[9,9], pass:0.99 },
+      { name:'Chassis and integration', photo:'880e29405e12f21788cfdc7407df509534d51c53-10335x7751.jpg', fw:'chassis-bmc 3.3.1', configs:[4,5], pass:0.97 }
+    ],
+    releases:[
+      { name:'Voyager compute image 2026.12', branch:'release/2026.12', version:'2026.12.0-rc1', build:'img-71', key:'testing', why:'4 configs not run', planned:510, pass:402, fail:6, blocked:2, envs:['Hardware lab'], gh:'Pre-release', target:'Dec 9', owner:'Edge compute team' },
+      { name:'Networking module firmware 4.0', branch:'release/4.0', version:'4.0.0-rc.4', build:'fw-402', key:'ready', why:'All gates passing', planned:288, pass:288, fail:0, blocked:0, envs:['Hardware lab','Interop range'], gh:'Pre-release', target:'Dec 4', owner:'Edge networking team' }
+    ] },
+  { id:'lattice-mesh', name:'Lattice Mesh', code:'MESH', category:'Decentralized mesh networking',
+    blurb:'Decentralized mesh networking that securely moves data across services, domains, platforms and long distances, built for remote, degraded and low-bandwidth edge environments.',
+    url:'https://www.anduril.com/lattice/lattice-mesh', photo:'418bc8345907a4a3e0000d15cfe35e21ff6c9e23-2700x1620.png', alt:'Lattice Mesh networking diagram',
+    hwLabel:'Runs on', hwNote:'Lattice Mesh is software, so its test matrix covers the hardware it ships on.',
+    hardware:[
+      { name:'Voyager edge nodes', photo:'02d0d8e6687bb084323e622c86a18dc62ffc91d2-443x326.png', fw:'mesh-agent 5.2.0-rc3', configs:[8,12], pass:0.86 },
+      { name:'Menace-X vehicle nodes', photo:'47975a3c4c1d0273c4ad61e0c8c55bf807431815-2000x1484.jpg', fw:'mesh-agent 5.2.0-rc3', configs:[3,6], pass:0.79 },
+      { name:'EagleEye wearables', photo:'2d66371ca5057a6bc655d17231c581b0857988cd-4096x2160.jpg', fw:'mesh-lite 1.4.0', configs:[2,4], pass:0.9 }
+    ],
+    releases:[
+      { name:'Lattice Mesh 5.2', branch:'release/5.2', version:'5.2.0-rc.3', build:'b3120', key:'risk', why:'Link-loss recovery regressed', planned:2240, pass:1902, fail:31, blocked:12, envs:['Staging','Interop range'], gh:'Pre-release', target:'Dec 18', owner:'Mesh networking team' },
+      { name:'Lattice Mesh 5.1.3', branch:'release/5.1', version:'5.1.3', build:'b3088', key:'ready', why:'Hotfix verified', planned:410, pass:410, fail:0, blocked:0, envs:['Production 10%'], gh:'Pre-release', target:'Nov 30', owner:'Mesh networking team' }
+    ] }
+];
+
+var TONE = {
+  risk:{ c:'var(--bad)', label:'At risk' }, blocked:{ c:'var(--bad)', label:'Blocked' },
+  testing:{ c:'var(--warn)', label:'Testing', ink:'var(--warnInk)' }, building:{ c:'var(--idle)', label:'Building', ink:'var(--muted)' },
+  ready:{ c:'var(--good)', label:'Ready' }
+};
+var GH = { Draft:['var(--track)','var(--muted)'], 'Pre-release':['var(--warnBg)','var(--warnInk)'], Released:['var(--goodBg)','var(--good)'] };
+var RANK = { blocked:0, risk:1, testing:2, building:3, ready:4 };
+
+// ---- simulated live state ----
+var tick = 0, ago = 0, feed = [];
+PROGRAMS.forEach(function(p){
+  p.trend = [];
+  var base = rate(p);
+  for (var i=0;i<24;i++) p.trend.push(Math.max(0, Math.min(100, base*100 - (24-i)*0.15 + (Math.sin(i*1.7 + p.name.length)*0.8))));
+});
+function rate(p){ var a=0,b=0; p.releases.forEach(function(r){ a+=r.pass; b+=r.pass+r.fail; }); return b? a/b : 1; }
+function worst(p){ return p.releases.slice().sort(function(a,b){ return RANK[a.key]-RANK[b.key]; })[0]; }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function step(){
+  tick++; ago = 0;
+  PROGRAMS.forEach(function(p){
+    p.releases.forEach(function(r){
+      if (r.key==='building' || r.key==='ready') return;
+      var left = r.planned - r.pass - r.fail - r.blocked;
+      if (left <= 0) return;
+      var n = Math.min(left, 1 + rnd(4));
+      var f = Math.random() < 0.08 ? 1 : 0;
+      r.pass += n - f; r.fail += f;
+      if (f) pushFeed(p, r.name + ': 1 new failure on ' + p.hardware[rnd(p.hardware.length)].name.toLowerCase(), 'var(--bad)');
+      else if (Math.random() < 0.25) pushFeed(p, r.name + ': ' + n + ' tests passed (' + r.build + ')', 'var(--good)');
+    });
+    p.trend.push(rate(p)*100 + (Math.random()-0.5)*0.4); if (p.trend.length>36) p.trend.shift();
+  });
+  render();
+}
+function pushFeed(p, text, c){
+  var d = new Date();
+  feed.unshift({ pid:p.id, text:text, c:c, t:('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2) });
+  if (feed.length>60) feed.pop();
+}
+[['menace-x','Menace-X C4 kit 1.8: held, depends on Lattice Mesh 5.2','var(--bad)'],
+ ['lattice-mesh','Lattice Mesh 5.2: rc.3 built and deployed to Interop range','var(--accent)'],
+ ['voyager','Networking module firmware 4.0: all readiness gates passing','var(--good)'],
+ ['eagleeye','Compute armor firmware 1.9: thermal soak failed on 2 of 9 configs','var(--bad)'],
+ ['menace-i','Menace-I shelter stack 2.6: release notes approved','var(--good)'],
+ ['menace-t','Menace-T field kit 2.1: field trial scheduled','var(--accent)']].forEach(function(f){
+  var p = PROGRAMS.filter(function(x){return x.id===f[0];})[0]; pushFeed(p, f[1], f[2]);
+});
+
+// ---- helpers ----
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ return n.toLocaleString('en-US'); }
+function pct(n,d){ return d ? (n/d*100).toFixed(1)+'%' : '0%'; }
+var FAILED = {};
+window.__cwFail = function(el){ FAILED[el.getAttribute('src')] = 1; el.parentNode.classList.add('failed'); };
+function photo(id, alt, label, src, w){
+  var u = img(id,w);
+  return '<div class="photo'+(FAILED[u]?' failed':'')+'"><img referrerpolicy="no-referrer" src="'+u+'" alt="'+esc(alt)+'" onerror="__cwFail(this)">'+
+    '<div class="fallback"><b>'+esc(label)+'</b><span>Photo loads from anduril.com</span></div>'+
+    '<a class="credit" href="'+src+'" target="_blank" rel="noopener" title="Photo © Anduril Industries. Opens the source page.">Photo: Anduril ↗</a></div>';
+}
+function statusHTML(key, why){
+  var t = TONE[key];
+  return '<span class="status" style="color:'+(t.ink||t.c)+'"><span class="dot" style="width:10px;height:10px;background:'+t.c+'"></span>'+t.label+'</span>'+(why?'<div class="muted" style="font-size:12px">'+esc(why)+'</div>':'');
+}
+function bar(r){
+  return '<div class="bar" role="img" aria-label="'+r.pass+' passed, '+r.fail+' failed, '+r.blocked+' blocked of '+r.planned+' planned">'+
+    '<span style="width:'+pct(r.pass,r.planned)+';background:var(--good)"></span>'+
+    '<span style="width:'+pct(r.fail,r.planned)+';background:var(--bad)"></span>'+
+    '<span style="width:'+pct(r.blocked,r.planned)+';background:var(--warn)"></span></div>';
+}
+function testLabel(r){
+  if (!(r.pass+r.fail)) return 'Not started · '+fmt(r.planned)+' planned';
+  return fmt(r.pass)+' of '+fmt(r.planned)+' passed'+(r.fail?' · '+r.fail+' failed':'')+(r.blocked?' · '+r.blocked+' blocked':'');
+}
+function spark(vals, color, h){
+  h = h || 44; var w = 300, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  if (hi-lo < 2) { var m=(hi+lo)/2; lo=m-1; hi=m+1; }
+  var pts = vals.map(function(v,i){ return [(i/(vals.length-1))*w, h-4-((v-lo)/(hi-lo))*(h-8)]; });
+  var d = pts.map(function(p,i){ return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ');
+  var last = pts[pts.length-1];
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="'+color+'" opacity=".10"></path>'+
+    '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>'+
+    '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="'+color+'"></circle></svg>';
+}
+function trendChart(p){
+  var w=640,h=200,padL=40,padB=24,padT=10, v=p.trend, lo=Math.floor(Math.min.apply(null,v)-1), hi=Math.ceil(Math.max.apply(null,v)+0.5);
+  if (hi>100) hi=100; if (hi-lo<3) lo=hi-3;
+  var X=function(i){return padL+(i/(v.length-1))*(w-padL-8);}, Y=function(x){return padT+(1-(x-lo)/(hi-lo))*(h-padT-padB);};
+  var grid='', ticks=4;
+  for (var k=0;k<=ticks;k++){ var val=lo+(hi-lo)*k/ticks, y=Y(val); grid+='<line x1="'+padL+'" x2="'+(w-8)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line2)"></line><text x="'+(padL-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+val.toFixed(hi-lo<6?1:0)+'%</text>'; }
+  var d=v.map(function(x,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1);}).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Pass rate trend for '+esc(p.name)+', now '+v[v.length-1].toFixed(1)+' percent">'+grid+
+    '<path d="'+d+' L'+X(v.length-1)+' '+(h-padB)+' L'+padL+' '+(h-padB)+' Z" fill="var(--accent)" opacity=".08"></path>'+
+    '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"></path>'+
+    '<circle cx="'+X(v.length-1)+'" cy="'+Y(v[v.length-1])+'" r="4" fill="var(--accent)"></circle>'+
+    '<text x="'+padL+'" y="'+(h-6)+'" font-size="11" fill="var(--muted)">'+(v.length*2)+'s ago</text><text x="'+(w-8)+'" y="'+(h-6)+'" font-size="11" fill="var(--muted)" text-anchor="end">now</text></svg>';
+}
+
+// ---- views ----
+var current = 'all';
+function capsules(){
+  var h = '<nav class="caps" aria-label="Programs"><a class="cap all" href="#all" aria-current="'+(current==='all')+'">All programs</a>';
+  PROGRAMS.forEach(function(p){
+    var w = worst(p);
+    h += '<a class="cap" href="#'+p.id+'" aria-current="'+(current===p.id)+'" title="Show only '+esc(p.name)+'">'+
+      '<span class="thumb"><img src="'+img(p.photo,96)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></span>'+
+      esc(p.name.toUpperCase())+'<span class="dot" style="background:'+TONE[w.key].c+';'+(current===p.id?'box-shadow:0 0 0 2px #fff':'')+'" aria-label="'+TONE[w.key].label+'"></span></a>';
+  });
+  return h + '</nav>';
+}
+function releaseRows(list){
+  return list.map(function(x){
+    var r=x.r, p=x.p, g=GH[r.gh];
+    return '<tr class="click" data-go="'+p.id+'" tabindex="0">'+
+      '<td>'+statusHTML(r.key, r.why)+'</td>'+
+      '<td><div style="font-weight:600">'+esc(r.name)+'</div><div class="muted" style="font-size:13px">'+esc(p.name)+' · '+esc(r.owner)+'</div><div class="mono muted" style="font-size:12px">'+r.branch+'</div></td>'+
+      '<td><div class="mono" style="font-size:13px;font-weight:500">'+r.version+'</div><div class="muted" style="font-size:13px">'+r.build+'</div></td>'+
+      '<td>'+r.envs.map(function(e){return '<span class="chip">'+esc(e)+'</span>';}).join('')+'</td>'+
+      '<td style="min-width:200px">'+bar(r)+'<div style="font-size:13px;margin-top:4px">'+testLabel(r)+'</div></td>'+
+      '<td><span class="gh" style="background:'+g[0]+';color:'+g[1]+'">'+r.gh+'</span></td>'+
+      '<td class="muted">'+r.target+'</td></tr>';
+  }).join('');
+}
+function table(list){
+  return '<section class="card tbl" aria-label="Releases"><table><thead><tr><th>Status</th><th>Release</th><th>Version and build</th><th>Environments</th><th>Tests on candidate</th><th>GitHub release</th><th>Target</th></tr></thead><tbody>'+releaseRows(list)+'</tbody></table></section>';
+}
+function allView(){
+  var rels=[]; PROGRAMS.forEach(function(p){ p.releases.forEach(function(r){ rels.push({p:p,r:r}); }); });
+  rels.sort(function(a,b){ return RANK[a.r.key]-RANK[b.r.key]; });
+  var att = rels.filter(function(x){return x.r.key==='risk'||x.r.key==='blocked';}).length;
+  var ready = rels.filter(function(x){return x.r.key==='ready';}).length;
+  var exec = rels.reduce(function(a,x){return a+x.r.pass+x.r.fail;},0);
+  var cfgA=0,cfgB=0; PROGRAMS.forEach(function(p){p.hardware.forEach(function(h){cfgA+=h.configs[0];cfgB+=h.configs[1];});});
+  var h = '<div class="head"><div><h1>Connected Warfare releases</h1><p class="muted" style="margin:6px 0 0">Six programs from Anduril’s Connected Warfare line. Pick a program to see only its releases, hardware and live test status.</p></div></div>'+capsules();
+  h += '<section class="tiles" aria-label="Summary">'+
+    tile('Releases in flight', rels.length, 'across '+PROGRAMS.length+' programs')+
+    tile('Need attention', att, 'at risk or blocked', 'var(--bad)')+
+    tile('Tests executed', fmt(exec), 'all candidates, live')+
+    tile('Hardware configs covered', cfgA+' of '+cfgB, PROGRAMS.reduce(function(a,p){return a+p.hardware.length;},0)+' hardware pieces')+
+    tile('Ready to ship', ready, 'every gate passing', 'var(--good)')+'</section>';
+  h += '<section class="grid-prog" aria-label="Programs">';
+  PROGRAMS.forEach(function(p){
+    var w=worst(p), t=TONE[w.key], r=rate(p);
+    h += '<article class="card pcard" data-go="'+p.id+'" tabindex="0" role="link" aria-label="Open '+esc(p.name)+'">'+photo(p.photo,p.alt,p.name,p.url,720)+
+      '<div class="body"><div class="eyebrow">'+esc(p.category)+'</div>'+
+      '<div class="row"><span class="pname">'+esc(p.name.toUpperCase())+'</span>'+statusHTML(w.key)+'</div>'+
+      '<div class="muted" style="font-size:13px">'+p.releases.length+' release'+(p.releases.length>1?'s':'')+' in flight · '+p.hardware.length+' hardware pieces · worst: '+esc(w.name)+'</div>'+
+      '<div class="row" style="font-size:13px"><span>Pass rate, live</span><span class="mono" style="font-weight:500">'+(r*100).toFixed(1)+'%</span></div>'+spark(p.trend.slice(-24), t.c)+
+      '</div></article>';
+  });
+  h += '</section><div class="head"><h2>All releases</h2><span class="muted" style="font-size:13px">Sorted by risk. Click a row to open its program.</span></div>'+table(rels);
+  return h;
+}
+function tile(k,v,s,c){ return '<div class="card pad tile"><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="s">'+s+'</div></div>'; }
+function programView(p){
+  var w=worst(p), r=rate(p);
+  var planned=0,exec=0,blk=0,fail=0; p.releases.forEach(function(x){planned+=x.planned;exec+=x.pass+x.fail;blk+=x.blocked;fail+=x.fail;});
+  var cA=0,cB=0; p.hardware.forEach(function(h){cA+=h.configs[0];cB+=h.configs[1];});
+  var h = '<div class="head"><div><h1>'+esc(p.name)+'</h1><p class="muted" style="margin:6px 0 0">Showing only '+esc(p.name)+'. <a href="#all">Back to all programs</a></p></div></div>'+capsules();
+  h += '<section class="card hero">'+photo(p.photo,p.alt,p.name,p.url,1400)+
+    '<div class="info"><div class="eyebrow">'+esc(p.category)+'</div><div class="row" style="justify-content:flex-start;gap:10px"><span class="pname">'+esc(p.name.toUpperCase())+'</span><span class="code">['+p.code+']</span></div>'+
+    '<p style="margin:0">'+esc(p.blurb)+'</p><p class="muted" style="margin:0;font-size:13px">Description paraphrased from <a href="'+p.url+'" target="_blank" rel="noopener">'+p.url.replace('https://www.','')+'</a>.</p>'+
+    '<div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--line2)">'+statusHTML(w.key, 'Worst release: '+w.name+' · '+w.why)+'</div></div></section>';
+  h += '<section class="tiles">'+tile('Releases in flight',p.releases.length,p.releases.filter(function(x){return x.key==='ready';}).length+' ready to ship')+
+    tile('Tests executed',fmt(exec),'of '+fmt(planned)+' planned')+
+    tile('Pass rate',(r*100).toFixed(1)+'%',fail+' failed · '+blk+' blocked', r<0.95?'var(--bad)':'var(--good)')+
+    tile('Hardware configs',cA+' of '+cB,p.hardware.length+' pieces in the matrix')+'</section>';
+  var gates=[
+    ['Tests executed vs plan', pct(exec,planned), exec/planned>0.9],
+    ['Pass rate above 95%', (r*100).toFixed(1)+'%', r>=0.95],
+    ['Hardware matrix coverage', cA+' of '+cB, cA/cB>=0.9],
+    ['Open blockers', blk? blk+' blocked tests':'None', !blk],
+    ['Dependencies', w.key==='blocked'? esc(w.why):'Clear', w.key!=='blocked']
+  ];
+  h += '<div class="two"><section class="card pad"><div class="row"><h2>Pass rate, live</h2><span class="legend"><span><span class="dot pulse" style="background:var(--accent)"></span>updates every 2s</span></span></div>'+trendChart(p)+'</section>'+
+    '<section class="card pad"><h2>Readiness gates</h2><ul class="gates">'+gates.map(function(g){return '<li><span>'+g[0]+'</span><span style="display:inline-flex;align-items:center;gap:8px;font-weight:500;color:'+(g[2]?'var(--good)':'var(--bad)')+'"><span class="dot" style="background:'+(g[2]?'var(--good)':'var(--bad)')+'"></span>'+g[1]+'</span></li>';}).join('')+'</ul></section></div>';
+  h += '<section><div class="head"><h2>'+(p.hwLabel||'Hardware')+'</h2><span class="muted" style="font-size:13px">'+(p.hwNote||'Every hardware piece in this program’s test matrix. Coverage and pass rates are simulated.')+'</span></div><div class="hw">';
+  p.hardware.forEach(function(x){
+    var pr = x.pass, c = pr>=0.95?'var(--good)':pr>=0.88?'var(--warn)':'var(--bad)';
+    h += '<article class="card hwc">'+photo(x.photo, p.name+' '+x.name, x.name, p.url, 640)+'<div class="body"><div class="n">'+esc(x.name)+'</div>'+
+      '<div class="mono muted" style="font-size:12px">'+esc(x.fw)+'</div>'+
+      '<div class="row" style="font-size:13px"><span>Configs tested</span><span>'+x.configs[0]+' of '+x.configs[1]+'</span></div>'+
+      '<div class="bar"><span style="width:'+pct(x.configs[0],x.configs[1])+';background:var(--accent)"></span></div>'+
+      '<div class="row" style="font-size:13px"><span>Pass rate</span><span style="color:'+c+';font-weight:500">'+(pr*100).toFixed(0)+'%</span></div></div></article>';
+  });
+  h += '</div></section>';
+  var list=p.releases.map(function(x){return {p:p,r:x};});
+  var f = feed.filter(function(x){return x.pid===p.id;}).slice(0,8);
+  h += '<div style="display:flex;flex-direction:column;gap:12px"><h2>Releases</h2>'+table(list)+'</div>'+
+    '<section class="card pad"><h2>Activity</h2><ul class="feed">'+(f.length?f.map(function(x){return '<li><span class="mono muted">'+x.t+'</span><span><span class="dot" style="background:'+x.c+';margin-right:6px"></span>'+esc(x.text)+'</span></li>';}).join(''):'<li><span></span><span class="muted">Waiting for new events…</span></li>')+'</ul></section>';
+  return h;
+}
+
+var app = document.getElementById('app');
+function render(){
+  var id = (location.hash||'#all').slice(1);
+  var p = PROGRAMS.filter(function(x){return x.id===id;})[0];
+  current = p ? p.id : 'all';
+  document.title = (p ? p.name+' · ' : '') + 'Connected Warfare Releases';
+  var html = p ? programView(p) : allView();
+  if (window.morphdom && app.firstChild) {
+    var next = document.createElement('main'); next.innerHTML = html;
+    morphdom(app, next, { childrenOnly:true });
+  } else app.innerHTML = html;
+}
+app.addEventListener('click', function(e){
+  var tr = e.target.closest('[data-go]'); if (tr && !e.target.closest('a')) location.hash = tr.getAttribute('data-go');
+});
+app.addEventListener('keydown', function(e){
+  var tr = e.target.closest('[data-go]'); if (tr && (e.key==='Enter'||e.key===' ')) { e.preventDefault(); location.hash = tr.getAttribute('data-go'); }
+});
+window.addEventListener('hashchange', function(){ render(); window.scrollTo(0,0); });
+render();
+setInterval(step, 2000);
+setInterval(function(){ ago++; var a=document.getElementById('ago'); if (a) a.textContent = ago; }, 1000);
+})();
+</script>
+</body>
+</html>
